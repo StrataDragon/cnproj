@@ -1,5 +1,7 @@
 Usage: java PortScanner <host> <start_port> <end_port> [timeout_ms]
+       java PortScanner --gui [gui_port]
   host        Target hostname or IPv4 address
   start_port  Starting port (1-65535)
   end_port    Ending port (1-65535, >= start_port)
   timeout_ms  Connect timeout in ms (default: 500)
+  gui_port    Loopback HTTP port for --gui (default: 7070)

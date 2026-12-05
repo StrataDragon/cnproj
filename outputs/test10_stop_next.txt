@@ -1,0 +1,12 @@
+event: start
+data: {"host":"127.0.0.1","ip":"127.0.0.1","start":21,"end":22,"timeout":300}
+
+event: step
+data: {"port":21,"step":"connect()"}
+
+event: result
+data: {"results":[{"port":21,"state":"open","service":"ftp","micros":710},{"port":22,"state":"open","service":"ssh","micros":506}]}
+
+event: done
+data: {"open":2,"closed":0,"filtered":0,"seconds":0.00}
+

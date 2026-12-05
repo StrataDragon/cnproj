@@ -53,13 +53,27 @@ java PortScanner 127.0.0.1 1 1024 300
 ./run_tests.sh
 ```
 
-Covers:
+Covers CLI tests 1–6 and GUI/SSE tests 7–10:
 1. `java PortScanner 127.0.0.1 1 1024 300` — detects open ports `21`, `22`, `80`, `443`.
 2. `java PortScanner 127.0.0.1 3000 9000 300` — detects open ports `3306`, `8080`.
 3. `java PortScanner localhost 8000 9100 300` (with listener on `8001`, `9000`) — detects `8001`, `9000`.
 4. `java PortScanner` — prints usage message and exits non-zero.
 5. `java PortScanner 127.0.0.1 500 100` — rejects invalid port range and exits non-zero.
 6. `java PortScanner nosuchhost.invalid 1 10` — prints host resolution error cleanly and exits non-zero.
+7. `GET /scan` for `127.0.0.1` `1–1024` — SSE stream reports `21`, `22`, `80`, `443` open.
+8. SSE `done` summary matches Test 1 CLI summary (excluding elapsed time).
+9. `GET /scan` for `8.8.8.8` — rejected with `"GUI mode only scans loopback"`.
+10. `POST /stop` — cancels an active scan and allows an immediate follow-up scan.
+
+## Running the GUI
+
+Start the local visualiser server (binds to `127.0.0.1:7070` by default; loopback targets only):
+
+```bash
+java PortScanner --gui
+```
+
+Then open <http://127.0.0.1:7070> in a browser. Optionally pass a custom port: `java PortScanner --gui 7071`.
 
 ## Ethical Note
 

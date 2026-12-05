@@ -8,4 +8,4 @@ PORT     STATE      SERVICE
 443      open       https
 445      open       unknown
 -----------------------------------
-Scanned 1024 ports in 3.28 s: 6 open, 1017 closed, 1 filtered
+Scanned 1024 ports in 7.79 s: 6 open, 1017 closed, 1 filtered

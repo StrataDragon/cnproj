@@ -5,4 +5,4 @@ PORT     STATE      SERVICE    BANNER
 22       open       ssh        SSH-2.0-DemoServer
 80       open       http       -
 --------------------------------------------------
-Scanned 60 ports in 0.27 s: 3 open, 57 closed, 0 filtered
+Scanned 60 ports in 0.47 s: 3 open, 57 closed, 0 filtered

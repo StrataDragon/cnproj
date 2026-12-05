@@ -5,7 +5,7 @@ event: step
 data: {"port":21,"step":"connect()"}
 
 event: result
-data: {"results":[{"port":21,"state":"open","service":"ftp","micros":600,"banner":"-"},{"port":22,"state":"open","service":"ssh","micros":440,"banner":"-"}]}
+data: {"results":[{"port":21,"state":"open","service":"ftp","micros":625,"banner":"-"},{"port":22,"state":"open","service":"ssh","micros":432,"banner":"-"}]}
 
 event: done
 data: {"open":2,"closed":0,"filtered":0,"seconds":0.00}

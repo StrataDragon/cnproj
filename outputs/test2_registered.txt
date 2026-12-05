@@ -5,4 +5,4 @@ PORT     STATE      SERVICE
 5040     open       unknown
 8080     open       http-alt
 -----------------------------------
-Scanned 6001 ports in 17.43 s: 3 open, 5998 closed, 0 filtered
+Scanned 6001 ports in 44.87 s: 3 open, 5998 closed, 0 filtered

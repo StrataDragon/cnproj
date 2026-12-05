@@ -1,0 +1,11 @@
+Scanning 127.0.0.1 (127.0.0.1) ports 1-1024, timeout 300 ms
+PORT     STATE      SERVICE
+-----------------------------------
+21       open       ftp
+22       open       ssh
+80       open       http
+135      open       unknown
+443      open       https
+445      open       unknown
+-----------------------------------
+Scanned 1024 ports in 2.44 s: 6 open, 1017 closed, 1 filtered

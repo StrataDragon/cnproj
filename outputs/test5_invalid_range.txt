@@ -1,0 +1,1 @@
+Error: Invalid port range (500-100). Must satisfy 1 <= start_port <= end_port <= 65535.

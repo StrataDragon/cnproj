@@ -1,0 +1,8 @@
+Scanning 127.0.0.1 (127.0.0.1) ports 3000-9000, timeout 300 ms
+PORT     STATE      SERVICE
+-----------------------------------
+3306     open       mysql
+5040     open       unknown
+8080     open       http-alt
+-----------------------------------
+Scanned 6001 ports in 15.34 s: 3 open, 5998 closed, 0 filtered

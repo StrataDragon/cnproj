@@ -1,0 +1,8 @@
+Scanning localhost (127.0.0.1) ports 8000-9100, timeout 300 ms
+PORT     STATE      SERVICE
+-----------------------------------
+8001     open       unknown
+9000     open       unknown
+9080     open       unknown
+-----------------------------------
+Scanned 1101 ports in 2.63 s: 3 open, 1098 closed, 0 filtered

@@ -5,4 +5,4 @@ PORT     STATE      SERVICE
 9000     open       unknown
 9080     open       unknown
 -----------------------------------
-Scanned 1101 ports in 3.37 s: 3 open, 1098 closed, 0 filtered
+Scanned 1101 ports in 3.55 s: 3 open, 1098 closed, 0 filtered

@@ -17,7 +17,7 @@ event: step
 data: {"port":1,"step":"classify"}
 
 event: result
-data: {"results":[{"port":1,"state":"closed","service":"unknown","micros":463}]}
+data: {"results":[{"port":1,"state":"closed","service":"unknown","micros":13634,"banner":"-"}]}
 
 event: step
 data: {"port":1,"step":"close"}
@@ -41,7 +41,7 @@ event: step
 data: {"port":2,"step":"classify"}
 
 event: result
-data: {"results":[{"port":2,"state":"closed","service":"unknown","micros":15397}]}
+data: {"results":[{"port":2,"state":"closed","service":"unknown","micros":15287,"banner":"-"}]}
 
 event: step
 data: {"port":2,"step":"close"}
@@ -65,7 +65,7 @@ event: step
 data: {"port":3,"step":"classify"}
 
 event: result
-data: {"results":[{"port":3,"state":"closed","service":"unknown","micros":15092}]}
+data: {"results":[{"port":3,"state":"closed","service":"unknown","micros":14463,"banner":"-"}]}
 
 event: step
 data: {"port":3,"step":"close"}
@@ -89,7 +89,7 @@ event: step
 data: {"port":4,"step":"classify"}
 
 event: result
-data: {"results":[{"port":4,"state":"closed","service":"unknown","micros":14765}]}
+data: {"results":[{"port":4,"state":"closed","service":"unknown","micros":688,"banner":"-"}]}
 
 event: step
 data: {"port":4,"step":"close"}
@@ -113,7 +113,7 @@ event: step
 data: {"port":5,"step":"classify"}
 
 event: result
-data: {"results":[{"port":5,"state":"closed","service":"unknown","micros":574}]}
+data: {"results":[{"port":5,"state":"closed","service":"unknown","micros":1200,"banner":"-"}]}
 
 event: step
 data: {"port":5,"step":"close"}
@@ -137,7 +137,7 @@ event: step
 data: {"port":6,"step":"classify"}
 
 event: result
-data: {"results":[{"port":6,"state":"closed","service":"unknown","micros":671}]}
+data: {"results":[{"port":6,"state":"closed","service":"unknown","micros":594,"banner":"-"}]}
 
 event: step
 data: {"port":6,"step":"close"}
@@ -161,7 +161,7 @@ event: step
 data: {"port":7,"step":"classify"}
 
 event: result
-data: {"results":[{"port":7,"state":"closed","service":"unknown","micros":15370}]}
+data: {"results":[{"port":7,"state":"closed","service":"unknown","micros":566,"banner":"-"}]}
 
 event: step
 data: {"port":7,"step":"close"}

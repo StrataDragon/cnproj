@@ -1,0 +1,126 @@
+event: ready
+data: {"ok":true}
+
+event: lab
+data: {"actor":"server","type":"socket-created","clientId":"","detail":"new ServerSocket()","ts":1796486494917}
+
+event: lab
+data: {"actor":"server","type":"bound","clientId":"","detail":"127.0.0.1:9191","ts":1796486494918}
+
+event: lab
+data: {"actor":"server","type":"listening","clientId":"","detail":"Listening on 127.0.0.1:9191","ts":1796486494918}
+
+event: lab
+data: {"actor":"server","type":"accept-blocking","clientId":"","detail":"Waiting in accept()","ts":1796486494919}
+
+event: lab
+data: {"actor":"client","type":"socket-created","clientId":"c1","detail":"new Socket()","ts":1796486494992}
+
+event: lab
+data: {"actor":"client","type":"connect-start","clientId":"c1","detail":"connect(127.0.0.1:9191)","ts":1796486494992}
+
+event: lab
+data: {"actor":"server","type":"accepted","clientId":"s1","detail":"Accepted s1 from 127.0.0.1:45385","ts":1796486494996}
+
+event: lab
+data: {"actor":"client","type":"connected","clientId":"c1","detail":"Connected 127.0.0.1:45385 -> :9191","ts":1796486494996}
+
+event: lab
+data: {"actor":"server","type":"accept-blocking","clientId":"","detail":"Waiting in accept()","ts":1796486494996}
+
+event: lab
+data: {"actor":"client","type":"socket-created","clientId":"c2","detail":"new Socket()","ts":1796486495088}
+
+event: lab
+data: {"actor":"client","type":"connect-start","clientId":"c2","detail":"connect(127.0.0.1:9191)","ts":1796486495088}
+
+event: lab
+data: {"actor":"client","type":"connected","clientId":"c2","detail":"Connected 127.0.0.1:45387 -> :9191","ts":1796486495089}
+
+event: lab
+data: {"actor":"server","type":"accepted","clientId":"s2","detail":"Accepted s2 from 127.0.0.1:45387","ts":1796486495089}
+
+event: lab
+data: {"actor":"server","type":"accept-blocking","clientId":"","detail":"Waiting in accept()","ts":1796486495089}
+
+event: lab
+data: {"actor":"client","type":"socket-created","clientId":"c3","detail":"new Socket()","ts":1796486495183}
+
+event: lab
+data: {"actor":"client","type":"connect-start","clientId":"c3","detail":"connect(127.0.0.1:9191)","ts":1796486495183}
+
+event: lab
+data: {"actor":"client","type":"connected","clientId":"c3","detail":"Connected 127.0.0.1:45389 -> :9191","ts":1796486495183}
+
+event: lab
+data: {"actor":"server","type":"accepted","clientId":"s3","detail":"Accepted s3 from 127.0.0.1:45389","ts":1796486495185}
+
+event: lab
+data: {"actor":"server","type":"accept-blocking","clientId":"","detail":"Waiting in accept()","ts":1796486495185}
+
+event: lab
+data: {"actor":"client","type":"send","clientId":"c1","detail":"one","ts":1796486495274}
+
+event: lab
+data: {"actor":"server","type":"recv","clientId":"s1","detail":"one","ts":1796486495274}
+
+event: lab
+data: {"actor":"server","type":"send","clientId":"s1","detail":"ECHO: one","ts":1796486495274}
+
+event: lab
+data: {"actor":"client","type":"recv","clientId":"c1","detail":"ECHO: one","ts":1796486495274}
+
+event: lab
+data: {"actor":"client","type":"send","clientId":"c2","detail":"two","ts":1796486495322}
+
+event: lab
+data: {"actor":"server","type":"recv","clientId":"s2","detail":"two","ts":1796486495322}
+
+event: lab
+data: {"actor":"server","type":"send","clientId":"s2","detail":"ECHO: two","ts":1796486495323}
+
+event: lab
+data: {"actor":"client","type":"recv","clientId":"c2","detail":"ECHO: two","ts":1796486495323}
+
+event: lab
+data: {"actor":"client","type":"send","clientId":"c3","detail":"three","ts":1796486495371}
+
+event: lab
+data: {"actor":"server","type":"recv","clientId":"s3","detail":"three","ts":1796486495371}
+
+event: lab
+data: {"actor":"server","type":"send","clientId":"s3","detail":"ECHO: three","ts":1796486495371}
+
+event: lab
+data: {"actor":"client","type":"recv","clientId":"c3","detail":"ECHO: three","ts":1796486495371}
+
+event: lab
+data: {"actor":"client","type":"close-start","clientId":"c1","detail":"Closing c1","ts":1796486495859}
+
+event: lab
+data: {"actor":"server","type":"client-closed","clientId":"s1","detail":"s1 disconnected","ts":1796486495860}
+
+event: lab
+data: {"actor":"client","type":"closed","clientId":"c1","detail":"c1 closed","ts":1796486495860}
+
+event: lab
+data: {"actor":"client","type":"close-start","clientId":"c2","detail":"Closing c2","ts":1796486495909}
+
+event: lab
+data: {"actor":"client","type":"closed","clientId":"c2","detail":"c2 closed","ts":1796486495910}
+
+event: lab
+data: {"actor":"server","type":"client-closed","clientId":"s2","detail":"s2 disconnected","ts":1796486495910}
+
+event: lab
+data: {"actor":"client","type":"close-start","clientId":"c3","detail":"Closing c3","ts":1796486495957}
+
+event: lab
+data: {"actor":"client","type":"closed","clientId":"c3","detail":"c3 closed","ts":1796486495958}
+
+event: lab
+data: {"actor":"server","type":"client-closed","clientId":"s3","detail":"s3 disconnected","ts":1796486495958}
+
+event: lab
+data: {"actor":"server","type":"closed","clientId":"","detail":"ServerSocket closed","ts":1796486496007}
+

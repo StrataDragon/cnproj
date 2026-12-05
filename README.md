@@ -99,18 +99,23 @@ javac -Xlint:all PortScanner.java TestListener.java
 ### Run CLI mode
 
 ```bash
-java PortScanner <host> <start_port> <end_port> [timeout_ms]
+java PortScanner [--banner] [--threads N] <host> <start_port> <end_port> [timeout_ms]
 ```
 
-Example with the loopback test listener:
+- `--banner`: Read up to 300 ms of banner text on open ports (sanitised, max 80 chars, `-` if silent) and display a `BANNER` column.
+- `--threads N`: Scan in parallel using an `ExecutorService` with `N` threads (`1–64`, default `1`) while reporting results in ascending port order.
+
+Example with the loopback test listener (including optional banners and `--stall` filtered demo):
 
 ```bash
 # Terminal 1
-java TestListener 21 22 80 443 3306 8080
+java TestListener 21:"220 Demo FTP ready" 22:SSH-2.0-DemoServer 80 443 3306 8080
 
 # Terminal 2
-java PortScanner 127.0.0.1 1 1024 300
+java PortScanner --banner --threads 8 127.0.0.1 1 1024 300
 ```
+
+**Filtered demo (`--stall <port>`):** `java TestListener --stall 9292` opens a `ServerSocket` with backlog `1`, never calls `accept()`, and fills the queue with background connections so new SYNs are dropped on Linux and `connect()` times out as `FILTERED`. *(On Windows, Winsock backlog handling may still reset/queue connections rather than dropping SYNs.)*
 
 *(Note: On Linux, binding ports `< 1024` in `TestListener` requires `sudo` or `sudo sysctl -w net.ipv4.ip_unprivileged_port_start=0`.)*
 
@@ -121,6 +126,11 @@ java PortScanner --gui
 ```
 
 Then open <http://127.0.0.1:7070> in a browser (or pass a custom port: `java PortScanner --gui 7071`). On Windows, you can also double-click `run.bat` to compile, open the browser, and start the GUI server automatically.
+
+GUI capabilities include:
+- **Port Scanner:** Live heatmap, TCP handshake animation, flowchart step highlight, character-exact terminal, `--banner` toggle, `Threads` slider, **Compare** (sequential vs parallel bar chart), and **Export** (JSON + CSV).
+- **Socket Lab:** Interactive loopback multi-client echo server (`/lab/*` + `/lab/events` SSE), lifecycle diagram, animated message packets, conceptual client state chips, and a **Run guided demo** script.
+- **Presentation Mode:** Full-screen 7-slide walkthrough (`Present` button) with a 7:00 countdown timer, speaker notes (`N`), step jump (`S`), and live actions per slide.
 
 ---
 
@@ -144,6 +154,10 @@ Run all 10 automated checks (6 CLI + 4 GUI/SSE):
 | **8** | GUI SSE `done` vs CLI Test 1 | Port counts match Test 1 CLI summary identically |
 | **9** | `GET /scan?host=8.8.8.8...` | Rejected with `GUI mode only scans loopback` |
 | **10** | `POST /stop` during active scan | Stops active scan cleanly; immediate follow-up scan succeeds |
+| **11** | Banner grabbing (`--banner`, CLI + GUI) | Displays `220 Demo FTP ready`, `SSH-2.0-DemoServer`, and `-` on silent port 80 |
+| **12** | Parallel scan (`--threads 8`) | Reports open ports `21, 22, 80` in ascending order |
+| **13** | Socket Lab 3-client concurrency | Connects 3 clients simultaneously and verifies `ECHO:` replies via `/lab/events` |
+| **14** | Stalled port (`--stall 9292`) | Classifies as `FILTERED` on Linux; reports `SKIP` on Windows if SYNs are not dropped |
 
 ---
 

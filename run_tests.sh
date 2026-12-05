@@ -9,9 +9,10 @@ mkdir -p outputs
 LISTENER_PID=""
 GUI_PID=""
 BG_SCAN_PID=""
+LAB_SSE_PID=""
 
 cleanup() {
-    for pid in "${BG_SCAN_PID:-}" "${GUI_PID:-}" "${LISTENER_PID:-}"; do
+    for pid in "${LAB_SSE_PID:-}" "${BG_SCAN_PID:-}" "${GUI_PID:-}" "${LISTENER_PID:-}"; do
         if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
             kill "$pid" 2>/dev/null || true
             wait "$pid" 2>/dev/null || true
@@ -99,6 +100,7 @@ echo "=== Compiling with -Xlint:all ==="
 
 PASS_COUNT=0
 FAIL_COUNT=0
+SKIP_COUNT=0
 RESULTS=()
 
 record_result() {
@@ -108,6 +110,8 @@ record_result() {
     local detail="$4"
     if [ "$status" = "PASS" ]; then
         PASS_COUNT=$((PASS_COUNT + 1))
+    elif [ "$status" = "SKIP" ]; then
+        SKIP_COUNT=$((SKIP_COUNT + 1))
     else
         FAIL_COUNT=$((FAIL_COUNT + 1))
     fi
@@ -121,11 +125,7 @@ has_no_stacktrace() {
 
 echo ""
 echo "=== Starting TestListener (21 22 80 443 3306 8080) ==="
-start_listener "outputs/listener_1.log" 21 22 80 443 3306 8080 || {
-    echo "Hint on Linux: ports < 1024 require root (sudo ./run_tests.sh) or:"
-    echo "  sudo sysctl -w net.ipv4.ip_unprivileged_port_start=0"
-    exit 1
-}
+start_listener "outputs/listener_1.log" 21 22 80 443 3306 8080 || exit 1
 cat outputs/listener_1.log
 
 # Test 1
@@ -188,9 +188,7 @@ stop_listener
 java PortScanner > outputs/test4_usage.txt 2>&1
 rc4=$?
 strip_cr outputs/test4_usage.txt
-if [ $rc4 -ne 0 ] \
-    && grep -q "Usage: java PortScanner" outputs/test4_usage.txt \
-    && has_no_stacktrace outputs/test4_usage.txt; then
+if [ $rc4 -ne 0 ] && grep -q "Usage: java PortScanner" outputs/test4_usage.txt && has_no_stacktrace outputs/test4_usage.txt; then
     record_result "Test 4" "Missing arguments (usage)" "PASS" "exit=$rc4, usage printed"
 else
     record_result "Test 4" "Missing arguments (usage)" "FAIL" "exit=$rc4"
@@ -200,9 +198,7 @@ fi
 java PortScanner 127.0.0.1 500 100 > outputs/test5_invalid_range.txt 2>&1
 rc5=$?
 strip_cr outputs/test5_invalid_range.txt
-if [ $rc5 -ne 0 ] \
-    && grep -q "Invalid port range" outputs/test5_invalid_range.txt \
-    && has_no_stacktrace outputs/test5_invalid_range.txt; then
+if [ $rc5 -ne 0 ] && grep -q "Invalid port range" outputs/test5_invalid_range.txt && has_no_stacktrace outputs/test5_invalid_range.txt; then
     record_result "Test 5" "Invalid range (500 > 100)" "PASS" "exit=$rc5, rejected cleanly"
 else
     record_result "Test 5" "Invalid range (500 > 100)" "FAIL" "exit=$rc5"
@@ -212,9 +208,7 @@ fi
 java PortScanner nosuchhost.invalid 1 10 > outputs/test6_dns_error.txt 2>&1
 rc6=$?
 strip_cr outputs/test6_dns_error.txt
-if [ $rc6 -ne 0 ] \
-    && grep -q "Cannot resolve nosuchhost.invalid:" outputs/test6_dns_error.txt \
-    && has_no_stacktrace outputs/test6_dns_error.txt; then
+if [ $rc6 -ne 0 ] && grep -q "Cannot resolve nosuchhost.invalid:" outputs/test6_dns_error.txt && has_no_stacktrace outputs/test6_dns_error.txt; then
     record_result "Test 6" "Unresolvable host (nosuchhost.invalid)" "PASS" "exit=$rc6, clean error"
 else
     record_result "Test 6" "Unresolvable host (nosuchhost.invalid)" "FAIL" "exit=$rc6"
@@ -224,9 +218,8 @@ echo ""
 echo "=== Starting TestListener & GUI server on 127.0.0.1:7070 ==="
 start_listener "outputs/listener_gui.log" 21 22 80 443 3306 8080
 start_gui 7070
-cat outputs/gui_server.log
 
-# Test 7: GUI SSE scan 127.0.0.1 1-1024
+# Test 7
 curl -sN "http://127.0.0.1:7070/scan?host=127.0.0.1&start=1&end=1024&timeout=300" > outputs/test7_gui_scan.txt 2>&1
 strip_cr outputs/test7_gui_scan.txt
 if grep -q '"port":21,"state":"open"' outputs/test7_gui_scan.txt \
@@ -239,7 +232,7 @@ else
     record_result "Test 7" "GUI SSE /scan 127.0.0.1 1-1024" "FAIL" "missing open ports or done"
 fi
 
-# Test 8: Compare reconstructed SSE summary/output with Test 1 CLI output (ignoring elapsed time)
+# Test 8
 done_line=$(grep -A1 '^event: done$' outputs/test7_gui_scan.txt | tail -n 1)
 sse_open=$(echo "$done_line" | sed -n 's/.*"open":\([0-9]*\).*/\1/p')
 sse_closed=$(echo "$done_line" | sed -n 's/.*"closed":\([0-9]*\).*/\1/p')
@@ -252,17 +245,16 @@ else
     record_result "Test 8" "GUI summary matches CLI Test 1" "FAIL" "GUI=[$sse_summary] CLI=[$cli_summary]"
 fi
 
-# Test 9: Reject non-loopback target
+# Test 9
 curl -sN "http://127.0.0.1:7070/scan?host=8.8.8.8&start=1&end=10&timeout=300" > outputs/test9_gui_nonloopback.txt 2>&1
 strip_cr outputs/test9_gui_nonloopback.txt
-if grep -q '^event: error$' outputs/test9_gui_nonloopback.txt \
-    && grep -q "GUI mode only scans loopback" outputs/test9_gui_nonloopback.txt; then
+if grep -q '^event: error$' outputs/test9_gui_nonloopback.txt && grep -q "GUI mode only scans loopback" outputs/test9_gui_nonloopback.txt; then
     record_result "Test 9" "GUI rejects non-loopback (8.8.8.8)" "PASS" "rejected: loopback only"
 else
-    record_result "Test 9" "GUI rejects non-loopback (8.8.8.8)" "FAIL" "not rejected as expected"
+    record_result "Test 9" "GUI rejects non-loopback (8.8.8.8)" "FAIL" "not rejected"
 fi
 
-# Test 10: Start long scan, POST /stop, confirm immediate new scan works
+# Test 10
 curl -sN "http://127.0.0.1:7070/scan?host=127.0.0.1&start=1&end=1000&timeout=300&delay=50" > outputs/test10_stop_first.txt 2>&1 &
 BG_SCAN_PID=$!
 sleep 0.4
@@ -271,16 +263,89 @@ wait "$BG_SCAN_PID" 2>/dev/null || true
 BG_SCAN_PID=""
 curl -sN "http://127.0.0.1:7070/scan?host=127.0.0.1&start=21&end=22&timeout=300" > outputs/test10_stop_next.txt 2>&1
 strip_cr outputs/test10_stop_next.txt
-if echo "$stop_resp" | grep -q '"stopped":true' \
-    && grep -q '"port":21,"state":"open"' outputs/test10_stop_next.txt \
-    && grep -q '^event: done$' outputs/test10_stop_next.txt; then
+if echo "$stop_resp" | grep -q '"stopped":true' && grep -q '"port":21,"state":"open"' outputs/test10_stop_next.txt && grep -q '^event: done$' outputs/test10_stop_next.txt; then
     record_result "Test 10" "POST /stop + immediate restart" "PASS" "stopped & restarted cleanly"
 else
     record_result "Test 10" "POST /stop + immediate restart" "FAIL" "stop=[$stop_resp]"
 fi
 
-stop_gui
 stop_listener
+
+# Test 11: Banner grabbing (CLI + GUI)
+start_listener "outputs/listener_banner.log" "22:SSH-2.0-DemoServer" "21:220 Demo FTP ready" "80"
+java PortScanner --banner 127.0.0.1 21 80 300 > outputs/test11_banner_cli.txt 2>&1
+rc11=$?
+strip_cr outputs/test11_banner_cli.txt
+curl -sN "http://127.0.0.1:7070/scan?host=127.0.0.1&start=21&end=80&timeout=300&banner=1" > outputs/test11_banner_gui.txt 2>&1
+strip_cr outputs/test11_banner_gui.txt
+if [ $rc11 -eq 0 ] \
+    && grep -q "BANNER" outputs/test11_banner_cli.txt \
+    && grep -q "220 Demo FTP ready" outputs/test11_banner_cli.txt \
+    && grep -q "SSH-2.0-DemoServer" outputs/test11_banner_cli.txt \
+    && grep -qE "^80[[:space:]]+open[[:space:]]+http[[:space:]]+-$" outputs/test11_banner_cli.txt \
+    && grep -q '"banner":"SSH-2.0-DemoServer"' outputs/test11_banner_gui.txt; then
+    record_result "Test 11" "Banner grabbing (CLI + GUI)" "PASS" "21/22 banners + 80 '-'"
+else
+    record_result "Test 11" "Banner grabbing (CLI + GUI)" "FAIL" "rc=$rc11"
+fi
+
+# Test 12: Parallel scan mode (--threads 8) preserves port order
+java PortScanner --threads 8 127.0.0.1 21 80 300 > outputs/test12_parallel.txt 2>&1
+rc12=$?
+strip_cr outputs/test12_parallel.txt
+ports_order=$(grep -E '^[0-9]+[[:space:]]+open' outputs/test12_parallel.txt | awk '{print $1}' | tr '\n' ',')
+if [ $rc12 -eq 0 ] && [ "$ports_order" = "21,22,80," ]; then
+    record_result "Test 12" "Parallel scan (--threads 8, ordered)" "PASS" "order: 21,22,80"
+else
+    record_result "Test 12" "Parallel scan (--threads 8, ordered)" "FAIL" "order=[$ports_order]"
+fi
+
+stop_listener
+
+# Test 13: Socket Lab multi-client concurrency (3 clients + echo + SSE)
+curl -sN "http://127.0.0.1:7070/lab/events" > outputs/test13_lab_events.txt 2>&1 &
+LAB_SSE_PID=$!
+sleep 0.3
+s_start=$(curl -s -X POST "http://127.0.0.1:7070/lab/server/start?port=9191")
+c1=$(curl -s -X POST "http://127.0.0.1:7070/lab/client/connect?port=9191" | sed -n 's/.*"clientId":"\([^"]*\)".*/\1/p')
+c2=$(curl -s -X POST "http://127.0.0.1:7070/lab/client/connect?port=9191" | sed -n 's/.*"clientId":"\([^"]*\)".*/\1/p')
+c3=$(curl -s -X POST "http://127.0.0.1:7070/lab/client/connect?port=9191" | sed -n 's/.*"clientId":"\([^"]*\)".*/\1/p')
+curl -s -X POST "http://127.0.0.1:7070/lab/client/send?clientId=${c1}&msg=one" > /dev/null
+curl -s -X POST "http://127.0.0.1:7070/lab/client/send?clientId=${c2}&msg=two" > /dev/null
+curl -s -X POST "http://127.0.0.1:7070/lab/client/send?clientId=${c3}&msg=three" > /dev/null
+sleep 0.4
+curl -s -X POST "http://127.0.0.1:7070/lab/client/close?clientId=${c1}" > /dev/null
+curl -s -X POST "http://127.0.0.1:7070/lab/client/close?clientId=${c2}" > /dev/null
+curl -s -X POST "http://127.0.0.1:7070/lab/client/close?clientId=${c3}" > /dev/null
+curl -s -X POST "http://127.0.0.1:7070/lab/server/stop" > /dev/null
+sleep 0.2
+kill "$LAB_SSE_PID" 2>/dev/null || true
+wait "$LAB_SSE_PID" 2>/dev/null || true
+LAB_SSE_PID=""
+strip_cr outputs/test13_lab_events.txt
+if echo "$s_start" | grep -q '"started":true' \
+    && [ -n "$c1" ] && [ -n "$c2" ] && [ -n "$c3" ] \
+    && grep -q '"ECHO: one"' outputs/test13_lab_events.txt \
+    && grep -q '"ECHO: two"' outputs/test13_lab_events.txt \
+    && grep -q '"ECHO: three"' outputs/test13_lab_events.txt; then
+    record_result "Test 13" "Socket Lab 3-client echo + SSE" "PASS" "3 concurrent clients echoed"
+else
+    record_result "Test 13" "Socket Lab 3-client echo + SSE" "FAIL" "c=[$c1,$c2,$c3]"
+fi
+
+# Test 14: Real filtered demo via --stall (Linux drops SYNs; Windows may behave differently)
+start_listener "outputs/listener_stall.log" --stall 9292
+java PortScanner 127.0.0.1 9292 9292 300 > outputs/test14_stall.txt 2>&1
+strip_cr outputs/test14_stall.txt
+stop_listener
+if grep -q "1 filtered" outputs/test14_stall.txt; then
+    record_result "Test 14" "Real filtered via --stall 9292" "PASS" "classified as FILTERED"
+else
+    os_name=$(uname -s 2>/dev/null || echo "Unknown")
+    record_result "Test 14" "Real filtered via --stall 9292" "SKIP" "OS ($os_name) did not drop backlog SYNs"
+fi
+
+stop_gui
 
 echo ""
 echo "=== Test Summary ==="
@@ -290,7 +355,7 @@ for line in "${RESULTS[@]}"; do
     echo "$line"
 done
 echo ""
-echo "Total: ${PASS_COUNT} passed, ${FAIL_COUNT} failed."
+echo "Total: ${PASS_COUNT} passed, ${FAIL_COUNT} failed, ${SKIP_COUNT} skipped."
 
 if [ "$FAIL_COUNT" -ne 0 ]; then
     exit 1

@@ -1,0 +1,5 @@
+Scanning 127.0.0.1 (127.0.0.1) ports 9292-9292, timeout 300 ms
+PORT     STATE      SERVICE
+-----------------------------------
+-----------------------------------
+Scanned 1 ports in 0.02 s: 0 open, 1 closed, 0 filtered
